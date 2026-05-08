@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Docker — Référence des commandes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Syne:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* =========================
+   THEME (DARK)
+========================= */
+:root {
+  --color-background-primary: #0d0d0d;
+  --color-background-secondary: #1a1a1a;
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #b3b3b3;
+  --color-text-tertiary: #808080;
+  --color-border-secondary: #2a2a2a;
+  --color-border-tertiary: #222222;
+  --border-radius-lg: 12px;
+  --border-radius-md: 8px;
+  --docker-blue: #1D63ED;
+  --docker-blue-muted: #1a4fa0;
+}
+
+/* =========================
+   RESET
+========================= */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* =========================
+   BODY
+========================= */
+body {
+  font-family: 'Syne', sans-serif;
+  background: var(--color-background-primary);
+  color: var(--color-text-primary);
+  padding: 1.5rem 1rem;
+  max-width: 900px;
+  margin: auto;
+}
+
+/* =========================
+   HEADER
+========================= */
+.page-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 1.8rem;
+}
+
+.docker-logo {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+}
+
+.page-title {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--color-text-primary);
+}
+
+.page-subtitle {
+  font-size: 12px;
+  color: var(--color-text-tertiary);
+  margin-top: 2px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* =========================
+   SEARCH BAR
+========================= */
+.search-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--color-background-secondary);
+  border: 0.5px solid var(--color-border-secondary);
+  border-radius: var(--border-radius-lg);
+  padding: 10px 16px;
+  margin-bottom: 1.5rem;
+}
+
+.search-bar input {
+  border: none;
+  background: transparent;
+  font-family: 'Syne', sans-serif;
+  font-size: 14px;
+  color: var(--color-text-primary);
+  width: 100%;
+  outline: none;
+}
+
+.search-bar input::placeholder { color: var(--color-text-tertiary); }
+.search-icon { color: var(--color-text-tertiary); font-size: 14px; }
+
+/* =========================
+   TABS
+========================= */
+.tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+
+.tab {
+  font-family: 'Syne', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 14px;
+  border-radius: 20px;
+  border: 0.5px solid var(--color-border-secondary);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: all 0.15s;
+  letter-spacing: 0.03em;
+}
+
+.tab:hover {
+  background: var(--color-background-secondary);
+  color: var(--color-text-primary);
+}
+
+.tab.active {
+  background: #ffffff;
+  color: #0d0d0d;
+  border-color: transparent;
+}
+
+/* =========================
+   SECTION
+========================= */
+.section { margin-bottom: 2rem; display: block; }
+.section.hidden { display: none; }
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 1rem;
+  padding-bottom: 8px;
+  border-bottom: 0.5px solid var(--color-border-tertiary);
+}
+
+.section-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+.section-title {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+/* =========================
+   CARD
+========================= */
+.cmd-card {
+  background: #121212;
+  border: 0.5px solid #222;
+  border-radius: var(--border-radius-lg);
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  transition: border-color 0.15s, transform 0.1s;
+}
+
+.cmd-card:hover { border-color: #444; transform: translateY(-1px); }
+.cmd-card.hidden { display: none; }
+
+/* =========================
+   COMMAND
+========================= */
+.cmd-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cmd-code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 500;
+  flex: 1;
+  line-height: 1.6;
+}
+
+/* =========================
+   BUTTON
+========================= */
+.copy-btn {
+  font-family: 'Syne', sans-serif;
+  font-size: 11px;
+  color: var(--color-text-tertiary);
+  background: var(--color-background-secondary);
+  border: 0.5px solid var(--color-border-tertiary);
+  border-radius: 6px;
+  padding: 3px 8px;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.copy-btn:hover {
+  color: var(--color-text-primary);
+  border-color: var(--color-border-secondary);
+}
+
+/* =========================
+   DESCRIPTION
+========================= */
+.cmd-desc {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  margin-top: 8px;
+  line-height: 1.6;
+}
+
+/* =========================
+   SUB LIST
+========================= */
+.sub-list {
+  margin-top: 10px;
+  padding-left: 8px;
+  border-left: 2px solid var(--color-border-tertiary);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sub-item { display: flex; gap: 10px; flex-wrap: wrap; }
+.sub-code { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #1D9E75; }
+.sub-desc { font-size: 12px; color: var(--color-text-secondary); }
+
+/* =========================
+   COLORS (CODE)
+========================= */
+.dk   { color: #1D63ED; }   /* docker keyword */
+.cmd-name { color: #4EA1FF; }
+.flag { color: #ff7aa2; }
+.arg  { color: #8bd450; }
+.str  { color: #f5a623; }
+.sep  { color: var(--color-text-tertiary); }
+.env  { color: #c792ea; }
+
+/* =========================
+   TIP BOX
+========================= */
+.tip-box {
+  background: var(--color-background-secondary);
+  border: 0.5px solid var(--color-border-tertiary);
+  border-left: 3px solid #1D9E75;
+  border-radius: var(--border-radius-md);
+  padding: 10px 14px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  line-height: 1.7;
+}
+
+/* =========================
+   PLACEHOLDER
+========================= */
+.placeholder-box {
+  background: var(--color-background-secondary);
+  border-radius: var(--border-radius-md);
+  padding: 14px;
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ph-chip {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: var(--color-background-primary);
+  border: 0.5px solid var(--color-border-tertiary);
+  color: var(--color-text-secondary);
+  display: flex;
+  gap: 6px;
+}
+
+.ph-code { color: #ff7aa2; font-weight: 500; }
+.ph-label { color: var(--color-text-tertiary); }
+
+/* =========================
+   EMPTY STATE
+========================= */
+.empty-state {
+  text-align: center;
+  padding: 2rem;
+  color: var(--color-text-tertiary);
+  font-size: 14px;
+  display: none;
+}
+
+.empty-state.visible { display: block; }
+
+/* =========================
+   DANGER
+========================= */
+.danger { color: #A32D2D; font-weight: 600; }
+.warn   { color: #854F0B; font-weight: 600; }
+.ok     { color: #1D9E75; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <!-- Docker whale icon (inline SVG) -->
+  <svg class="docker-logo" viewBox="0 0 50 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="5" y="14" width="8" height="7" rx="1" fill="#1D63ED"/>
+    <rect x="14" y="14" width="8" height="7" rx="1" fill="#1D63ED"/>
+    <rect x="23" y="14" width="8" height="7" rx="1" fill="#1D63ED"/>
+    <rect x="14" y="6" width="8" height="7" rx="1" fill="#1D63ED"/>
+    <rect x="23" y="6" width="8" height="7" rx="1" fill="#1D63ED"/>
+    <path d="M2 24c1.5-3 4.5-3.5 7-2.5 1.5-4 5-5 8.5-4.5C19 13 24 13 27 16c3-.5 7 .5 8 4 2.5 0 5 1.5 5.5 4.5C38 27 32 29 25 29H5C2.5 29 1 27 2 24Z" fill="#1D63ED" opacity="0.15"/>
+    <path d="M4 25c1.2-2 3.8-2.8 6.5-2 1.2-3.5 4.5-4 7.5-3.5C19.5 15.5 24 15.5 27 18c2.5-.3 6 1 7 4 2 .2 4.5 1.5 4.5 4H5C2.5 26 2 24.5 4 25Z" fill="#1D63ED"/>
+    <circle cx="38" cy="19" r="2" fill="#1D63ED"/>
+    <path d="M38 21c0 2-1 4-3 5" stroke="#1D63ED" stroke-width="1.2" stroke-linecap="round"/>
+  </svg>
+  <div>
+    <div class="page-title">Docker</div>
+    <div class="page-subtitle">Référence des commandes essentielles</div>
+  </div>
+</div>
+
+<div class="search-bar">
+  <span class="search-icon">⌕</span>
+  <input type="text" id="search" placeholder="Chercher une commande ou une description..." oninput="filterAll()">
+</div>
+
+<div class="tabs" id="tabs">
+  <button class="tab active" onclick="filterSection('all', this)">Tout</button>
+  <button class="tab" onclick="filterSection('images', this)">Images</button>
+  <button class="tab" onclick="filterSection('containers', this)">Conteneurs</button>
+  <button class="tab" onclick="filterSection('volumes', this)">Volumes</button>
+  <button class="tab" onclick="filterSection('reseau', this)">Réseau</button>
+  <button class="tab" onclick="filterSection('compose', this)">Compose</button>
+  <button class="tab" onclick="filterSection('registry', this)">Registry</button>
+  <button class="tab" onclick="filterSection('system', this)">Système</button>
+</div>
+
+<div class="empty-state" id="empty">Aucune commande trouvée pour cette recherche.</div>
+
+<!-- ═══════════════════════════════════════
+     IMAGES
+════════════════════════════════════════ -->
+<div class="section" data-section="images" id="sec-images">
+  <div class="section-header">
+    <div class="section-dot" style="background:#1D63ED"></div>
+    <span class="section-title">Gérer les images</span>
+  </div>
+
+  <div class="cmd-card" data-text="docker images lister images locales">
+    <div class="cmd-top">
+      <div class="cmd-code"><span class="dk">docker</span> <span class="cmd-name">images</span></div>
+      <button class="copy-btn" onclick="copy('docker images', this)">copier</button>
+    </div>
+    <div class="cmd-desc">Liste toutes les images locales avec leur taille, tag et ID.</div>
+    <div class="sub-list">
+      <div class="sub-item"><span class="sub-code">docker images -a</span><span class="sub-desc">Inclut les images intermédiaires</span></div>
+      <div class="sub-item"><span class="sub-code">docker images -q</span><span class="sub-desc">Affiche uniquement les IDs</span></div>
+    </div>
+  </div>
+
+  <div class="cmd-card" data-text="docker pull télécharger image registry hub">
+    <div class="cmd-top">
+      <div class="cmd-code"><span class="dk">docker</span> <span class="cmd-name">pull</span> <span class="arg">&lt;image&gt;</span><span class="sep">:</span><span class="str">&lt;tag&gt;</span></div>
+      <button class="copy-btn" onclick="copy('docker pull nginx:latest', this)">copier</button>
+    </div>
+    <div class="cmd-desc">Télécharge une image depuis Docker Hub ou un registry distant.</div>
+    <div class="sub-list">
+      <div class="sub-item"><span class="sub-code">docker pull nginx:latest</span><span class="sub-desc">Version la plus récente</span></div>
+      <div class="sub-item"><span class="sub-code">docker pull node:20-alpine</span><span class="sub-desc">Version légère (Alpine Linux)</span></div>
+      <div class="sub-item"><span class="sub-code">docker pull ghcr.io/user/repo:tag</span><span class="sub-desc">Depuis GitHub Container Registry</span></div>
+    </div>
+  </div>
+
+  <div class="cmd-card" data-text="docker build construire image dockerfile tag contexte">
+    <div class="cmd-top">
+      <div class="cmd-code"><span class="dk">docker</span> <span class="cmd-name">build</span> <span class="flag">-t</span> <span class="str">&lt;nom&gt;:&lt;tag&gt;</span> <span class="arg">.</span></div>
+      <button class="copy-btn" onclick="copy('docker build -t mon-app:latest .', this)">copier</button>
+    </div>
+    <div class="cmd-desc">Construit une image à partir du Dockerfile dans le répertoire courant. <strong>Recommandé.</strong></div>
+    <div class="sub-list">
+      <div class="sub-item"><span class="sub-code">docker build -f Dockerfile.prod -t mon-app:prod .</span><span class="sub-desc">Dockerfile alternatif</span></div>
+      <div class="sub-item"><span class="sub-code">docker build --no-cache -t mon-app .</span><span class="sub-desc">Force la reconstruction complète</span></div>
+      <div class="sub-item"><span class="sub-code">docker build --build-arg ENV=prod -t mon-app .</span><span class="sub-desc">Passe des arguments au build</span></div>
+    </div>
+  </div>
+
+  <div class="cmd-card" data-text="docker tag renommer image nommer">
+    <div class="cmd-top">
+      <div class="cmd-code"><span class="dk">docker</span> <span class="cmd-name">tag</span> <span class="arg">&lt;source&gt;</span> <span class="str">&lt;cible&gt;</span></div>
+      <button class="copy-btn" onclick="copy('docker tag mon-app:latest mon-app:v1.0.0', this)">copier</button>
+    </div>
+    <div class="cmd-desc">Crée un alias (tag) pour une image existante.</div>
+  </div>
+
+  <div class="cmd-card" data-text="docker rmi supprimer image">
+    <div class="cmd-top">
+      <div class="cmd-code"><span class="dk">docker</span> <span class="cmd-name">rmi</span> <span class="arg">&lt;image&gt;</span></div>
+      <button class="copy-btn" onclick="copy('docker rmi mon-app:latest', this)">copier</button>
+    </div>
+    <div class="cmd-desc">Supprime une ou plusieurs images locales.</div>
+    <div class="sub-list">
+      <div class="sub-item"><span class="sub-code">docker rmi -f &lt;image&gt;</span><span class="sub-desc">Force la suppression même si un conteneur l'utilise</span></div>
+      <div class="sub-item"><span class="sub-code">docker rmi $(docker images -q)</span><span class="sub-desc">Supprime <span class="danger">TOUTES</span> les images locales</span></div>
+    </div>
+  </div>
+
+  <div class="cmd-card" data-text="docker inspect détails image informations">
+    <div class="cmd-top">
+      <div class="cmd-code"><span class="dk">docker</span> <span class="cmd-name">inspect</span> <span class="arg">&lt;image&gt;</span></div>
+      <button class="copy-btn" onclick="copy('docker inspect nginx:latest', this)">copier</button>
+    </div>
+    <div class="cmd-desc">Affiche les informations détaillées d'une image en JSON.</div>
+  </div>
+
+  <div class="cmd-card" data-text="docker history couches layers image">
+    <div class="cmd-top">
+      <div class="cmd-code"><span class="dk">docker</span> <span class="cmd-name">history</span> <span class="arg">&lt;image&gt;</span></div>
+      <button class="copy-btn" onclick="copy('docker history mon-app:latest', this)">copier</button>
+    </div>
+    <div class="cmd-desc">Affiche les couches (layers) qui composent une image et leur taille.</div>
+  </div>
+
+  <div class="cmd-card" data-text="docker save export image fichier tar">
+    <div class="cmd-top">
+      <div class="cmd-code"><span class="dk">docker</span> <span class="cmd-name">save</span> <span class="flag">-o</span> <span class="str">image.tar</span> <span class="arg">&lt;image&gt;</span></div>
+      <button class="copy-btn" onclick="copy('docker save -o mon-app.tar mon-app:latest', this)">copier</button>
+    </div>
+    <div class="cmd-desc">Exporte une image dans un fichier <code style="font-family:'JetBrains Mono',monospace;font-size:12px">.tar</code> pour transfert hors réseau.</div>
+    <div class="sub-list">
+      <div class="sub-item"><span class="sub-code">docker load -i image.tar</span><span class="sub-desc">Importer l'image depuis un .tar</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     CONTENEURS
+════════════════════════════════════════ -->
+<div class="section hidden" data-section="containers" id="sec-containers">
+  <div class="section-header">
+    <div class="section-dot" style="background:#534AB7"></div>
+    <span class="section-title">Créer & lancer des conteneurs</span>
+  </div>
+
+  <div class="cmd-card" data-text="docker run lancer créer conteneur image">
+    <div class="cmd-top">
+      <div class="cmd-code"><span class="dk">docker</span> <span class="cmd-name">run</span> <span class="flag">[options]</span> <span class="arg">&lt;image&gt;</span></div>
+      <button class="copy-btn" onclick="copy('docker run -d -p 8080:80 --name mon-conteneur nginx', this)">copier</button>
+    </div>
+    <div class="cmd-desc">Crée et démarre un conteneur. Commande centrale de Docker.</div>
+    <div class="placeholder-box">
+      <div class="ph-chip"><span class="ph-code">-d</span><span class="ph-label">arrière-plan (detached)</span></div>
+      <div class="ph-chip"><span class="ph-code">-it</span><span class="ph-label">interactif + TTY</span></div>
+      <div class="ph-chip"><span class="ph-code">-p 8080:80</span><span class="ph-label">port hôte:conteneur</span></div>
+      <div class="ph-chip"><span class="ph-code">--name</span><span class="ph-label">nom du conteneur</span></div>
+      <div class="ph-chip"><span class="ph-code">-e VAR=val</span><span class="ph-label">variable d'environnement</span></div>
+      <div class="ph-chip"><span class="ph-code">-v /src:/dst</span><span class="ph-label">volume ou bind mount</span></div>
+      <div class="ph-chip"><span class="ph-code">--rm</span><span class="ph-label">supprime à l'arrêt</span></div>
+      <div class="ph-chip"><span class="ph-code">--network</span><span class="ph-label">réseau à rejoindre</span></div>
+      <div class="ph-chip"><span class="ph-code">--restart always</span><span class="ph-label">redémarre si crash</span></div>
+      <div class="ph-chip"><span class="ph-code">-u user</span><span class="ph-label">utilisateur Linux</span></div>
+      <div class="ph-chip"><span class="ph-code">--memory 512m</span><span class="ph-label">limite mémoire</span></div>
+      <div class="ph-chip"><span class="ph-code">--cpus 1.5</span><span class="ph-label">limite CPU</span></div>
+    </div>
+  </div>
+
+  <div class="cmd-card" data-text="docker ps lister conteneurs actifs arrêtés">
+    <div class="cmd-top">
+      <div class="cmd-code"><span class="dk">docker</span> <span class="cmd-name">ps</span></div>
+      <button class="copy-btn" onclick="copy('docker ps', this)">copier</button>
+    </div>
+    <div class="cmd-desc">Liste les conteneurs en cours d'exécution.</div>
+    <div class="sub-list">
+      <div class="sub-item"><span class="sub-code">docker ps -a</span><span class="sub-desc">Tous les conteneurs (actifs + arrêtés)</span></div>
+      <div class="sub-item"><span class="sub-code">docker ps -q</span><span class="sub-desc">IDs uniquement</span></div>
+      <div class="sub-item"><span class="sub-code">docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"</span><span class="sub-desc">Affichage personnalisé</span></div>
+    </div>
+  </div>
+
+  <div class="cmd-card" data-text="docker start stop restart arrêter démarrer conteneur">
+    <div class="cmd-top">
+      <div class="cmd-code"><span class="dk">docker</span> <span class="cmd-name">start</span> <span class="sep">|</span> <span class="cmd-name">stop</span> <span class="sep">|</span> <span class="cmd-name">restart</span> <span class="arg">&lt;conteneur&gt;</span></div>
+      <button class="copy-btn" onclick="copy('docker stop mon-conteneur', this)">copier</button>
+    </div>
+    <div class="cmd-desc">Démarre, arrête ou redémarre un conteneur existant.</div>
+    <div class="sub-list">
+      <div class="sub-item"><span class="sub-code">docker stop -t 5 &lt;conteneur&gt;</span><span class="sub-desc">Arrêt avec délai de 5 secondes</span></div>
+      <div class="sub-item"><span class="sub-code">docker kill &lt;conteneur&gt;</span><span class="sub-desc">Arrêt immédiat (SIGKILL)</span></div>
+    </div>
+  </div>
+
+  <div class="cmd-card" data-text="docker exec exécuter commande dans conteneur shell bash">
+    <div class="cmd-top">
+      <div class="cmd-code"><span class="dk">docker</span> <span class="cmd-name">exec</span> <span class="flag">-it</span> <span class="arg">&lt;conteneur&gt;</span> <span class="str">bash</span></div>
+      <button class="copy-btn" onclick="copy('docker exec -it mon-conteneur bash', this)">copier</button>
+    </div>
+    <div class="cmd-desc">Ouvre un shell interactif dans un conteneur en cours d'exécution. <strong>Recommandé pour déboguer.</strong></div>
+    <div class="sub-list">
+      <div class="sub-item"><span class="sub-code">docker exec -it &lt;conteneur&gt; sh</span><span class="sub-desc">Pour les images Alpine (sans bash)</span></div>
+      <div class="sub-item"><span class="sub-code">docker exec &lt;conteneur&gt; env</span><span class="sub-desc">Lister les variables d'environnement</span></div>
+      <div class="sub-item"><span class="sub-code">docker exec -u root &lt;conteneur&gt; bash</span><span class="sub-desc">Entrer en tant que root</span></div>
+    </div>
+  </div>
+
+  <div class="cmd-card" data-text="docker logs afficher journaux logs conteneur">
+    <div class="cmd-top">
+      <div class="cmd-code"><span class="dk">docker</span> <span class="cmd-name">logs</span> <span class="flag">[options]</span> <span class="arg">&lt;conteneur&gt;</span></div>
+      <button class="copy-btn" onclick="copy('docker logs -f --tail 100 mon-conteneur', this)">copier</button>
+    </div>
+    <div class="cmd-desc">Affiche les journaux d'un conteneur.</div>
+    <div class="sub-list">
+      <div class="sub-item"><span class="sub-code">-f</span><span class="sub-desc">Suit en temps réel (follow)</span></div>
+      <div class="sub-item"><span class="sub-code">--tail 100</span><span class="sub-desc">Affiche les 100 dernières lignes</span></div>
+      <div class="sub-item"><span class="sub-code">--since 1h</span><span class="sub-desc">Depuis la dernière heure</span></div>
+      <div class="sub-item"><span class="sub-code">--timestamps</span><span class="sub-desc">Affiche les horodatages</span></div>
+    </div>
+  </div>
+
+  <div class="cmd-card" data-text="docker cp copier fichier entre hôte conteneur">
+    <div class="cmd-top">
+      <div class="cmd-code"><span class="dk">docker</span> <span class="cmd-name">cp</span> <span class="arg">&lt;conteneur&gt;:/chemin</span> <span class="str">./local</span></div>
+      <button class="copy-btn" onclick="copy('docker cp mon-conteneur:/app/logs ./logs', this)">copier</button>
+    </div>
+    <div class="cmd-desc">Copie des fichiers entre l'hôte et un conteneur (dans les deux sens).</div>
+    <div class="sub-list">
+      <div class="sub-item"><span class="sub-code">docker cp ./fichier.conf &lt;conteneur&gt;:/etc/</span><span class="sub-desc">De l'hôte vers le conteneur</span></div>
+    </div>
+  </div>
+
+  <div class="cmd-card" data-text="docker rm supprimer conteneur arrêté">
+    <div class="cmd-top">
+      <div class="cmd-code"><span class="dk">docker</span> <span class="cmd-name">rm</span> <span class="arg">&lt;conteneur&gt;</span></div>
+      <button class="copy-btn" onclick="copy('docker rm mon-conteneur', this)">copier</button>
+    </div>
+    <div class="cmd-desc">Supprime un ou plusieurs conteneurs arrêtés.</div>
+    <div class="sub-list">
+      <div class="sub-item"><span class="sub-code">docker rm -f &lt;conteneur&gt;</span><span class="sub-desc">Force la suppression (même actif)</span></div>
+      <div class="sub-item"><span class="sub-code">docker rm $(docker ps -aq)</span><span class="sub-desc">Supprime <span class="danger">TOUS</span> les conteneurs arrêtés</span></div>
+    </div>
+  </div>
+
+  <div class="cmd-card" data-text="docker stats monitoring ressources cpu mémoire">
+    <div class="cmd-top">
+      <div class="cmd-code"><span class="dk">docker</span> <span class="cmd-name">stats</span></div>
+      <button class="copy-btn" onclick="copy('docker stats', this)">copier</button>
+    </div>
+    <div class="cmd-desc">Monitoring en temps réel de l'utilisation CPU, mémoire et réseau de tous les conteneurs.</div>
+    <div class="sub-list">
+      <div class="sub-item"><span class="sub-code">docker stats --no-stream</span><span class="sub-desc">Affichage ponctuel (snapshot)</span></div>
+      <div class="sub-item"><span class="sub-code">docker top &lt;conteneur&gt;</span><span class="sub-desc">Processus tournant dans le conteneur</span></div>
+    </div>
+  </div>
+
+  <div class="cmd-card" data-text="docker rename renommer conteneur">
+    <div class="cmd-top">
+      <div class="cmd-code"><span class="dk">docker</span> <span class="cmd-name">rename</span> <span class="arg">&lt;ancien&gt;</span> <span class="str">&lt;nouveau&gt;</span></div>
+      <button class="copy-btn" onclick="copy('docker rename mon-conteneur prod-api', this)">copier</button>
+    </div>
+    <div class="cmd-desc">Renomme un conteneur existant.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     VOLUMES
+════════════════════════════════════════ -->
+<div class="section hidden" data-section="volumes" id="sec-volumes">
+  <div class="section-header">
+    <div class="section-dot" style="background:#0F6E56"></div>
+    <span class="section-title">Volumes</span>
+  </div>
+
+  <div class="cmd-card" data-text="docker volume create créer volume nommé">
+    <div class="cmd-top">
+      <div class="cmd-code"><span class="dk">docker</span> <span class="cmd-name">volume</span> <span class="cmd-name">create</span> <span class="arg">&lt;nom&gt;</span></div>
+      <button class="copy-btn" onclick="copy('docker volume create mes-donnees', this)">copier</button>
+    </div>
+    <div class="cmd-desc">Crée un volume nommé géré par Docker pour la persistance des données.</div>
+  </div>
+
+  <div class="cmd-card" data-text="docker volume ls lister volumes">
+    <div class="cmd-top">
+      <div class="cmd-code"><span class="dk">docker</span> <span class="cmd-name">volume</span> <span class="cmd-name">ls</span></div>
+      <button class="copy-btn" onclick="copy('docker volume ls', this)">copier</button>
+    </div>
+    <div class="cmd-desc">Liste tous les volumes Docker locaux.</div>
+  </div>
+
+  <div class="cmd-card" data-text="docker volume inspect inspecter volume chemin localisation">
+    <div class="cmd-top">
+      <div class="cmd-code"><span class="dk">docker</span> <span class="cmd-name">volume</span> <span class="cmd-name">inspect</span> <span class="arg">&lt;volume&gt;</span></div>
+      <button class="copy-btn" onclick="copy('docker volume inspect mes-donnees', this)">copier</button>
+    </div>
+    <div class="cmd-desc">Affiche les détails d'un volume, notamment son chemin réel sur l'hôte (<code style="font-family:'JetBrains Mono',monospace;font-size:12px">Mountpoint</code>).</div>
+  </div>
+
+  <div class="cmd-card" data-text="docker run -v volume bind mount monter">
+    <div class="cmd-top">
+      <div class="cmd-code"><span class="dk">docker</span> <span class="cmd-name">run</span> <span class="flag">-v</span> <span class="str">&lt;volume&gt;:/chemin</span> <span class="arg">&lt;image&gt;</span></div>
+      <button class="copy-btn" onclick="copy('docker run -v mes-donnees:/data postgres', this)">copier</button>
+    </div>
+    <div class="cmd-desc">Monte un volume dans un conteneur.</div>
+    <div class="sub-list">
+      <div class="sub-item"><span class="sub-code">-v mes-donnees:/data</span><span class="sub-desc">Volume nommé (géré par Docker)</span></div>
+      <div class="sub-item"><span class="sub-code">-v $(pwd)/data:/data</span><span class="sub-desc">Bind mount (dossier local)</span></div>
+      <div class="sub-item"><span class="sub-code">-v /data:ro</span><span class="sub-desc">Volume en lecture seule</span></div>
+      <div class="sub-item"><span class="sub-code">--mount type=volume,src=vol,dst=/data</span><span class="sub-desc">Syntaxe explicite (recommandée)</span></div>
+    </div>
+    <div class="tip-box">Préférez les <strong>volumes nommés</strong> pour les données de production. Utilisez les <strong>bind mounts</strong> en développement pour partager le code source.</div>
+  </div>
+
+  <div class="cmd-card" data-text="docker volume rm supprimer volume prune orphelins">
+    <div class="cmd-top">
+      <div class="cmd-code"><span class="dk">docker</span> <span class="cmd-name">volume</span> <span class="cmd-name">rm</span> <span class="arg">&lt;volume&gt;</span></div>
+      <button class="copy-btn" onclick="copy('docker volume rm mes-donnees', this)">copier</button>
+    </div>
+    <div class="cmd-desc">Supprime un volume. <span class="danger">Irréversible.</span></div>
+    <div class="sub-list">
+      <div class="sub-item"><span class="sub-code">docker volume prune</span><span class="sub-desc">Supprime tous les volumes non utilisés</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     RÉSEAU
+════════════════════════════════════════ -->
+<div class="section hidden" data-section="reseau" id="sec-reseau">
+  <div class="section-header">
+    <div class="section-dot" style="background:#993356"></div>
+    <span class="section-title">Réseau</span>
+  </div>
+
+  <div class="cmd-card" data-text="docker network ls lister réseaux">
+    <div class="cmd-top">
+      <div class="cmd-code"><span class="dk">docker</span> <span class="cmd-name">network</span> <span class="cmd-name">ls</span></div>
+      <button class="copy-btn" onclick="copy('docker network ls', this)">copier</button>
+    </div>
+    <div class="cmd-desc">Liste tous les réseaux Docker (bridge, host, none, et les réseaux personnalisés).</div>
+  </div>
+
+  <div class="cmd-card" data-text="docker network create créer réseau personnalisé bridge">
+    <div class="cmd-top">
+      <div class="cmd-code"><span class="dk">docker</span> <span class="cmd-name">network</span> <span class="cmd-name">create</span> <span class="arg">&lt;nom&gt;</span></div>
+      <button class="copy-btn" onclick="copy('docker network create mon-reseau', this)">copier</button>
+    </div>
+    <div class="cmd-desc">Crée un réseau bridge personnalisé. Les conteneurs dessus peuvent se résoudre par nom.</div>
+    <div class="sub-list">
+      <div class="sub-item"><span class="sub-code">--driver overlay</span><span class="sub-desc">Pour Docker Swarm (multi-hôte)</span></div>
+      <div class="sub-item"><span class="sub-code">--subnet 172.20.0.0/16</span><span class="sub-desc">Définir le sous-réseau</span></div>
+    </div>
+  </div>
+
+  <div class="cmd-card" data-text="docker network connect connecter conteneur réseau">
+    <div class="cmd-top">
+      <div class="cmd-code"><span class="dk">docker</span> <span class="cmd-name">network</span> <span class="cmd-name">connect</span> <span class="arg">&lt;réseau&gt;</span> <span class="str">&lt;conteneur&gt;</span></div>
+      <button class="copy-btn" onclick="copy('docker network connect mon-reseau mon-conteneur', this)">copier</button>
+    </div>
+    <div class="cmd-desc">Connecte un conteneur existant à un réseau supplémentaire.</div>
+    <div class="sub-list">
+      <div class="sub-item"><span class="sub-code">docker network disconnect &lt;réseau&gt; &lt;conteneur&gt;</span><span class="sub-desc">Déconnecter un conteneur</span></div>
+    </div>
+  </div>
+
+  <div class="cmd-card" data-text="docker network inspect voir détails conteneurs réseau">
+    <div class="cmd-top">
+      <div class="cmd-code"><span class="dk">docker</span> <span class="cmd-name">network</span> <span class="cmd-name">inspect</span> <span class="arg">&lt;réseau&gt;</span></div>
+      <button class="copy-btn" onclick="copy('docker network inspect mon-reseau', this)">copier</button>
+    </div>
+    <div class="cmd-desc">Affiche les détails d'un réseau : sous-réseau, passerelle, conteneurs connectés.</div>
+  </div>
+
+  <div class="cmd-card" data-text="docker network rm supprimer prune réseau">
+    <div class="cmd-top">
+      <div class="cmd-code"><span class="dk">docker</span> <span class="cmd-name">network</span> <span class="cmd-name">rm</span> <span class="arg">&lt;réseau&gt;</span></div>
+      <button class="copy-btn" onclick="copy('docker network rm mon-reseau', this)">copier</button>
+    </div>
+    <div class="cmd-desc">Supprime un réseau (les conteneurs connectés doivent être déconnectés d'abord).</div>
+    <div class="sub-list">
+      <div class="sub-item"><span class="sub-code">docker network prune</span><span class="sub-desc">Supprime tous les réseaux non utilisés</span></div>
+    </div>
+  </div>
+
+  <div class="cmd-card" data-text="docker port publier ports exposés conteneur hôte">
+    <div class="cmd-top">
+      <div class="cmd-code"><span class="dk">docker</span> <span class="cmd-name">port</span> <span class="arg">&lt;conteneur&gt;</span></div>
+      <button class="copy-btn" onclick="copy('docker port mon-conteneur', this)">copier</button>
+    </div>
+    <div class="cmd-desc">Affiche le mapping des ports exposés d'un conteneur vers l'hôte.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     DOCKER COMPOSE
+════════════════════════════════════════ -->
+<div class="section hidden" data-section="compose" id="sec-compose">
+  <div class="section-header">
+    <div class="section-dot" style="background:#854F0B"></div>
+    <span class="section-title">Docker Compose — Lancer les services</span>
+  </div>
+
+  <div class="cmd-card" data-text="docker compose up lancer services démarrer stack">
+    <div class="cmd-top">
+      <div class="cmd-code"><span class="dk">docker</span> <span class="cmd-name">compose</span> <span class="cmd-name">up</span></div>
+      <button class="copy-btn" onclick="copy('docker compose up -d', this)">copier</button>
+    </div>
+    <div class="cmd-desc">Lance tous les services définis dans <code style="font-family:'JetBrains Mono',monospace;font-size:12px">docker-compose.yml</code>.</div>
+    <div class="sub-list">
+      <div class="sub-item"><span class="sub-code">docker compose up -d</span><span class="sub-desc">En arrière-plan (detached)</span></div>
+      <div class="sub-item"><span class="sub-code">docker compose up --build</span><span class="sub-desc">Rebuild avant de démarrer</span></div>
+      <div class="sub-item"><span class="sub-code">docker compose up api db</span><span class="sub-desc">Lance uniquement certains services</span></div>
+      <div class="sub-item"><span class="sub-code">docker compose up --scale api=3</span><span class="sub-desc">Démarre 3 instances du service api</span></div>
+    </div>
+  </div>
+
+  <div class="cmd-card" data-text="docker compose down arrêter supprimer services volumes">
+    <div class="cmd-top">
+      <div class="cmd-code"><span class="dk">docker</span> <span class="cmd-name">compose</span> <span class="cmd-name">down</span></div>
+      <button class="copy-btn" onclick="copy('docker compose down', this)">copier</button>
+    </div>
+    <div class="cmd-desc">Arrête et supprime les conteneurs et les réseaux créés.</div>
+    <div class="sub-list">
+      <div class="sub-item"><span class="sub-code">docker compose down -v</span><span class="sub-desc">Supprime aussi les volumes (<span class="danger">données perdues</span>)</span></div>
+      <div class="sub-item"><span class="sub-code">docker compose down --rmi all</span><span class="sub-desc">Supprime aussi les images</span></div>
+    </div>
+  </div>
+
+  <div class="cmd-card" data-text="docker compose build construire images services">
+    <div class="cmd-top">
+      <div class="cmd-code"><span class="dk">docker</span> <span class="cmd-name">compose</span> <span class="cmd-name">build</span></div>
+      <button class="copy-btn" onclick="copy('docker compose build --no-cache', this)">copier</button>
+    </div>
+    <div class="cmd-desc">Construit (ou reconstruit) les images de tous les services avec un Dockerfile.</div>
+    <div class="sub-list">
+      <div class="sub-item"><span class="sub-code">docker compose build api</span><span class="sub-desc">Build un seul service</span></div>
+      <div class="sub-item"><span class="sub-code">docker compose build --no-cache</span><span class="sub-desc">Force la reconstruction complète</span></div>
+    </div>
+  </div>
+
+  <div class="cmd-card" data-text="docker compose ps logs status statut services">
+    <div class="cmd-top">
+      <div class="cmd-code"><span class="dk">docker</span> <span class="cmd-name">compose</span> <span class="cmd-name">ps</span></div>
+      <button class="copy-btn" onclick="copy('docker compose ps', this)">copier</button>
+    </div>
+    <div class="cmd-desc">Affiche l'état de tous les services de la stack.</div>
+    <div class="sub-list">
+      <div class="sub-item"><span class="sub-code">docker compose logs -f api</span><span class="sub-desc">Suivre les logs d'un service</span></div>
+      <div class="sub-item"><span class="sub-code">docker compose logs --tail=50</span><span class="sub-desc">50 dernières lignes de tous les services</span></div>
+    </div>
+  </div>
+
+  <div class="cmd-card" data-text="docker compose exec shell entrer service commande">
+    <div class="cmd-top">
+      <div class="cmd-code"><span class="dk">docker</span> <span class="cmd-name">compose</span> <span class="cmd-name">exec</span> <span class="arg">&lt;service&gt;</span> <span class="str">bash</span></div>
+      <button class="copy-btn" onclick="copy('docker compose exec api bash', this)">copier</button>
+    </div>
+    <div class="cmd-desc">Ouvre un shell dans un service actif. Utilise le nom du service (pas le conteneur).</div>
+  </div>
+
+  <div class="cmd-card" data-text="docker compose run commande ponctuelle service">
+    <div class="cmd-top">
+      <div class="cmd-code"><span class="dk">docker</span> <span class="cmd-name">compose</span> <span class="cmd-name">run</span> <span class="flag">--rm</span> <span class="arg">&lt;service&gt;</span> <span class="str">&lt;commande&gt;</span></div>
+      <button class="copy-btn" onclick="copy('docker compose run --rm api python manage.py migrate', this)">copier</button>
+    </div>
+    <div class="cmd-desc">Lance une commande ponctuelle dans un service (ex: migration de BDD, script).</div>
+  </div>
+
+  <div class="cmd-card" data-text="docker compose pull restart stop start pause">
+    <div class="cmd-top">
+      <div class="cmd-code" style="color:var(--color-text-secondary);font-size:13px">Autres commandes Compose</div>
+    </div>
+    <div class="sub-list" style="margin-top:6px">
+      <div class="sub-item"><span class="sub-code">docker compose pull</span><span class="sub-desc">Télécharge les dernières images sans démarrer</span></div>
+      <div class="sub-item"><span class="sub-code">docker compose stop</span><span class="sub-desc">Arrête les services sans les supprimer</span></div>
+      <div class="sub-item"><span class="sub-code">docker compose start</span><span class="sub-desc">Redémarre des services arrêtés</span></div>
+      <div class="sub-item"><span class="sub-code">docker compose restart &lt;service&gt;</span><span class="sub-desc">Redémarre un service</span></div>
+      <div class="sub-item"><span class="sub-code">docker compose pause / unpause</span><span class="sub-desc">Gèle / libère les processus</span></div>
+      <div class="sub-item"><span class="sub-code">docker compose config</span><span class="sub-desc">Valide et affiche la config résolue</span></div>
+    </div>
+  </div>
+
+  <div class="section-header" style="margin-top:1.5rem">
+    <div class="section-dot" style="background:#3C3489"></div>
+    <span class="section-title">Fichier docker-compose.yml — Référence rapide</span>
+  </div>
+
+  <div class="cmd-card" data-text="docker compose yml structure exemple services volumes networks env_file ports">
+    <div class="cmd-top">
+      <div class="cmd-code" style="color:var(--color-text-secondary);font-size:13px">Clés essentielles d'un service</div>
+    </div>
+    <div class="placeholder-box">
+      <div class="ph-chip"><span class="ph-code">image</span><span class="ph-label">image à utiliser</span></div>
+      <div class="ph-chip"><span class="ph-code">build</span><span class="ph-label">chemin du Dockerfile</span></div>
+      <div class="ph-chip"><span class="ph-code">ports</span><span class="ph-label">hôte:conteneur</span></div>
+      <div class="ph-chip"><span class="ph-code">volumes</span><span class="ph-label">volumes à monter</span></div>
+      <div class="ph-chip"><span class="ph-code">environment</span><span class="ph-label">variables d'env</span></div>
+      <div class="ph-chip"><span class="ph-code">env_file</span><span class="ph-label">fichier .env</span></div>
+      <div class="ph-chip"><span class="ph-code">depends_on</span><span class="ph-label">ordre de démarrage</span></div>
+      <div class="ph-chip"><span class="ph-code">networks</span><span class="ph-label">réseaux à rejoindre</span></div>
+      <div class="ph-chip"><span class="ph-code">restart</span><span class="ph-label">always / unless-stopped</span></div>
+      <div class="ph-chip"><span class="ph-code">healthcheck</span><span class="ph-label">test de santé</span></div>
+      <div class="ph-chip"><span class="ph-code">command</span><span class="ph-label">override CMD</span></div>
+      <div class="ph-chip"><span class="ph-code">entrypoint</span><span class="ph-label">override ENTRYPOINT</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     REGISTRY
+════════════════════════════════════════ -->
+<div class="section hidden" data-section="registry" id="sec-registry">
+  <div class="section-header">
+    <div class="section-dot" style="background:#185FA5"></div>
+    <span class="section-title">Registry & Partage d'images</span>
+  </div>
+
+  <div class="cmd-card" data-text="docker login se connecter registry docker hub ghcr">
+    <div class="cmd-top">
+      <div class="cmd-code"><span class="dk">docker</span> <span class="cmd-name">login</span> <span class="arg">[registry]</span></div>
+      <button class="copy-btn" onclick="copy('docker login', this)">copier</button>
+    </div>
+    <div class="cmd-desc">Se connecte à un registry d'images.</div>
+    <div class="sub-list">
+      <div class="sub-item"><span class="sub-code">docker login</span><span class="sub-desc">Docker Hub (par défaut)</span></div>
+      <div class="sub-item"><span class="sub-code">docker login ghcr.io</span><span class="sub-desc">GitHub Container Registry</span></div>
+      <div class="sub-item"><span class="sub-code">docker login registry.gitlab.com</span><span class="sub-desc">GitLab Registry</span></div>
+      <div class="sub-item"><span class="sub-code">docker login &lt;url&gt; -u user -p pass</span><span class="sub-desc">Connexion non-interactive (CI/CD)</span></div>
+    </div>
+  </div>
+
+  <div class="cmd-card" data-text="docker push pousser image registry publier">
+    <div class="cmd-top">
+      <div class="cmd-code"><span class="dk">docker</span> <span class="cmd-name">push</span> <span class="arg">&lt;utilisateur&gt;</span><span class="sep">/</span><span class="str">&lt;image&gt;:&lt;tag&gt;</span></div>
+      <button class="copy-btn" onclick="copy('docker push monuser/mon-app:latest', this)">copier</button>
+    </div>
+    <div class="cmd-desc">Pousse une image vers un registry. L'image doit être taguée avec le bon préfixe.</div>
+    <div class="sub-list">
+      <div class="sub-item"><span class="sub-code">docker tag mon-app monuser/mon-app:v1.0</span><span class="sub-desc">Étape 1 — tagger avec le bon nom</span></div>
+      <div class="sub-item"><span class="sub-code">docker push monuser/mon-app:v1.0</span><span class="sub-desc">Étape 2 — pousser l'image</span></div>
+    </div>
+  </div>
+
+  <div class="cmd-card" data-text="docker search chercher image docker hub">
+    <div class="cmd-top">
+      <div class="cmd-code"><span class="dk">docker</span> <span class="cmd-name">search</span> <span class="str">&lt;terme&gt;</span></div>
+      <button class="copy-btn" onclick="copy('docker search nginx', this)">copier</button>
+    </div>
+    <div class="cmd-desc">Recherche des images disponibles sur Docker Hub.</div>
+    <div class="sub-list">
+      <div class="sub-item"><span class="sub-code">docker search --filter=stars=100 nginx</span><span class="sub-desc">Minimum 100 étoiles</span></div>
+      <div class="sub-item"><span class="sub-code">docker search --filter=is-official=true nginx</span><span class="sub-desc">Images officielles uniquement</span></div>
+    </div>
+  </div>
+
+  <div class="cmd-card" data-text="docker logout déconnexion registry">
+    <div class="cmd-top">
+      <div class="cmd-code"><span class="dk">docker</span> <span class="cmd-name">logout</span> <span class="arg">[registry]</span></div>
+      <button class="copy-btn" onclick="copy('docker logout', this)">copier</button>
+    </div>
+    <div class="cmd-desc">Se déconnecte d'un registry et supprime les credentials locaux.</div>
+  </div>
+
+  <div class="section-header" style="margin-top:1.5rem">
+    <div class="section-dot" style="background:#534AB7"></div>
+    <span class="section-title">Workflow CI/CD complet</span>
+  </div>
+
+  <div class="cmd-card" data-text="workflow cicd github actions gitlab pipeline build tag push deploy">
+    <div class="cmd-top">
+      <div class="cmd-code" style="color:var(--color-text-secondary);font-size:13px">Pipeline type Build → Tag → Push → Deploy</div>
+    </div>
+    <div class="tip-box" style="border-left-color:#1D63ED">
+      <strong>Étape 1 — Build</strong> — <code style="font-family:'JetBrains Mono',monospace;font-size:12px">docker build -t app:$CI_COMMIT_SHA .</code><br>
+      <strong>Étape 2 — Tag</strong> — <code style="font-family:'JetBrains Mono',monospace;font-size:12px">docker tag app:$SHA registry/app:latest</code><br>
+      <strong>Étape 3 — Login</strong> — <code style="font-family:'JetBrains Mono',monospace;font-size:12px">docker login -u $USER -p $TOKEN registry</code><br>
+      <strong>Étape 4 — Push</strong> — <code style="font-family:'JetBrains Mono',monospace;font-size:12px">docker push registry/app:latest</code><br>
+      <strong>Étape 5 — Deploy</strong> — <code style="font-family:'JetBrains Mono',monospace;font-size:12px">docker compose pull && docker compose up -d</code>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SYSTÈME
+════════════════════════════════════════ -->
+<div class="section hidden" data-section="system" id="sec-system">
+  <div class="section-header">
+    <div class="section-dot" style="background:#A32D2D"></div>
+    <span class="section-title">Système & Nettoyage</span>
+  </div>
+
+  <div class="cmd-card" data-text="docker system df espace disque utilisation taille">
+    <div class="cmd-top">
+      <div class="cmd-code"><span class="dk">docker</span> <span class="cmd-name">system</span> <span class="cmd-name">df</span></div>
+      <button class="copy-btn" onclick="copy('docker system df -v', this)">copier</button>
+    </div>
+    <div class="cmd-desc">Affiche l'espace disque utilisé par Docker (images, conteneurs, volumes).</div>
+    <div class="sub-list">
+      <div class="sub-item"><span class="sub-code">docker system df -v</span><span class="sub-desc">Détail par ressource</span></div>
+    </div>
+  </div>
+
+  <div class="cmd-card" data-text="docker system prune nettoyer tout supprimer inutilisé">
+    <div class="cmd-top">
+      <div class="cmd-code"><span class="dk">docker</span> <span class="cmd-name">system</span> <span class="cmd-name">prune</span></div>
+      <button class="copy-btn" onclick="copy('docker system prune -a --volumes', this)">copier</button>
+    </div>
+    <div class="cmd-desc">Supprime tous les objets Docker inutilisés (conteneurs arrêtés, images orphelines, réseaux non utilisés).</div>
+    <div class="sub-list">
+      <div class="sub-item"><span class="sub-code">docker system prune -a</span><span class="sub-desc">Inclut aussi les images non référencées</span></div>
+      <div class="sub-item"><span class="sub-code">docker system prune --volumes</span><span class="sub-desc">Inclut aussi les volumes (<span class="danger">données perdues</span>)</span></div>
+      <div class="sub-item"><span class="sub-code">docker system prune -af --volumes</span><span class="sub-desc"><span class="danger">Tout supprimer sans confirmation</span></span></div>
+    </div>
+    <div class="tip-box" style="border-left-color:#A32D2D">⚠ <strong>Attention</strong> — <code style="font-family:'JetBrains Mono',monospace;font-size:12px">--volumes</code> supprime définitivement les données persistées. À ne jamais exécuter en production sans vérification.</div>
+  </div>
+
+  <div class="cmd-card" data-text="docker image prune images intermédiaires dangling orphelines">
+    <div class="cmd-top">
+      <div class="cmd-code"><span class="dk">docker</span> <span class="cmd-name">image</span> <span class="cmd-name">prune</span></div>
+      <button class="copy-btn" onclick="copy('docker image prune -a', this)">copier</button>
+    </div>
+    <div class="cmd-desc">Supprime les images orphelines (sans tag) appelées <em>dangling images</em>.</div>
+    <div class="sub-list">
+      <div class="sub-item"><span class="sub-code">docker image prune -a</span><span class="sub-desc">Supprime toutes les images inutilisées</span></div>
+      <div class="sub-item"><span class="sub-code">docker container prune</span><span class="sub-desc">Supprime tous les conteneurs arrêtés</span></div>
+    </div>
+  </div>
+
+  <div class="cmd-card" data-text="docker info version configuration système hôte">
+    <div class="cmd-top">
+      <div class="cmd-code"><span class="dk">docker</span> <span class="cmd-name">info</span></div>
+      <button class="copy-btn" onclick="copy('docker info', this)">copier</button>
+    </div>
+    <div class="cmd-desc">Affiche les informations sur la configuration Docker et le système hôte (OS, mémoire, CPU, storage driver).</div>
+    <div class="sub-list">
+      <div class="sub-item"><span class="sub-code">docker version</span><span class="sub-desc">Version du client et du daemon Docker</span></div>
+    </div>
+  </div>
+
+  <div class="cmd-card" data-text="docker events événements temps réel daemon monitoring">
+    <div class="cmd-top">
+      <div class="cmd-code"><span class="dk">docker</span> <span class="cmd-name">events</span></div>
+      <button class="copy-btn" onclick="copy('docker events --filter type=container', this)">copier</button>
+    </div>
+    <div class="cmd-desc">Flux en temps réel de tous les événements Docker (démarrages, arrêts, erreurs…).</div>
+    <div class="sub-list">
+      <div class="sub-item"><span class="sub-code">--filter type=container</span><span class="sub-desc">Uniquement les événements conteneurs</span></div>
+      <div class="sub-item"><span class="sub-code">--since 1h --until now</span><span class="sub-desc">Événements des 60 dernières minutes</span></div>
+    </div>
+  </div>
+
+  <div class="section-header" style="margin-top:1.5rem">
+    <div class="section-dot" style="background:#854F0B"></div>
+    <span class="section-title">Dockerfile — Instructions clés</span>
+  </div>
+
+  <div class="cmd-card" data-text="dockerfile instructions from run copy add cmd entrypoint env expose workdir arg user">
+    <div class="cmd-top">
+      <div class="cmd-code" style="color:var(--color-text-secondary);font-size:13px">Instructions Dockerfile</div>
+    </div>
+    <div class="placeholder-box">
+      <div class="ph-chip"><span class="ph-code">FROM</span><span class="ph-label">image de base</span></div>
+      <div class="ph-chip"><span class="ph-code">RUN</span><span class="ph-label">commande au build</span></div>
+      <div class="ph-chip"><span class="ph-code">COPY</span><span class="ph-label">copier fichiers locaux</span></div>
+      <div class="ph-chip"><span class="ph-code">ADD</span><span class="ph-label">copier + extraire archives</span></div>
+      <div class="ph-chip"><span class="ph-code">CMD</span><span class="ph-label">commande par défaut</span></div>
+      <div class="ph-chip"><span class="ph-code">ENTRYPOINT</span><span class="ph-label">point d'entrée fixe</span></div>
+      <div class="ph-chip"><span class="ph-code">ENV</span><span class="ph-label">variable d'environnement</span></div>
+      <div class="ph-chip"><span class="ph-code">ARG</span><span class="ph-label">variable de build</span></div>
+      <div class="ph-chip"><span class="ph-code">EXPOSE</span><span class="ph-label">documenter le port</span></div>
+      <div class="ph-chip"><span class="ph-code">WORKDIR</span><span class="ph-label">répertoire de travail</span></div>
+      <div class="ph-chip"><span class="ph-code">USER</span><span class="ph-label">utilisateur Linux</span></div>
+      <div class="ph-chip"><span class="ph-code">VOLUME</span><span class="ph-label">déclarer un volume</span></div>
+      <div class="ph-chip"><span class="ph-code">HEALTHCHECK</span><span class="ph-label">test de santé</span></div>
+      <div class="ph-chip"><span class="ph-code">LABEL</span><span class="ph-label">métadonnées</span></div>
+    </div>
+    <div class="tip-box">Combinez les commandes <code style="font-family:'JetBrains Mono',monospace;font-size:12px">RUN</code> avec <code style="font-family:'JetBrains Mono',monospace;font-size:12px">&&</code> pour minimiser les couches et réduire la taille de l'image finale.</div>
+  </div>
+</div>
+
+<script>
+  let currentSection = 'all';
+
+  function filterSection(section, btn) {
+    currentSection = section;
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.section').forEach(s => {
+      if (section === 'all' || s.dataset.section === section) {
+        s.classList.remove('hidden');
+      } else {
+        s.classList.add('hidden');
+      }
+    });
+    filterAll();
+  }
+
+  function filterAll() {
+    const q = document.getElementById('search').value.toLowerCase().trim();
+    let anyVisible = false;
+    document.querySelectorAll('.cmd-card').forEach(card => {
+      const section = card.closest('.section');
+      const sectionVisible = currentSection === 'all' || (section && section.dataset.section === currentSection);
+      const text = (card.dataset.text || '') + ' ' + card.innerText.toLowerCase();
+      const match = !q || text.includes(q);
+      if (sectionVisible && match) {
+        card.classList.remove('hidden');
+        anyVisible = true;
+      } else {
+        card.classList.add('hidden');
+      }
+    });
+    document.getElementById('empty').classList.toggle('visible', !anyVisible && !!q);
+  }
+
+  function copy(text, btn) {
+    navigator.clipboard.writeText(text).then(() => {
+      const orig = btn.textContent;
+      btn.textContent = 'copié !';
+      btn.style.color = '#1D9E75';
+      setTimeout(() => { btn.textContent = orig; btn.style.color = ''; }, 1500);
+    });
+  }
+</script>
+</body>
+</html>
